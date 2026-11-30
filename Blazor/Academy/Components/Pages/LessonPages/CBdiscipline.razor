@@ -13,8 +13,9 @@
         @if(Group != null)
         {
             <option value="-1">--- Выберите дисциплпину ---</option>
-            @foreach(Discipline discipline in Context.Disciplines)
+            @foreach(Discipline discipline in disciplines)
             {
+                if (DisciplineAlreadyInSchedule(discipline.discipline_id)) continue;
                 <option value="@discipline.discipline_id">@discipline.discipline_name</option>
             }
         }
@@ -38,11 +39,31 @@
     [Parameter]
     public AcademyContext Context { get; set; }
 
+    List<Discipline> disciplines;
+    List<Lesson> schedule;
+
     int discipline = -1;
 
+    protected override void OnInitialized()
+    {
+        disciplines = Context.Disciplines.AsNoTracking().ToList();
+		schedule = Context.Schedule.AsNoTracking().ToList();
+    }
     protected override void OnParametersSet()
     {
         if (discipline < 0) discipline = Group != null ? -1 : -2;
+    }
+    bool DisciplineAlreadyInSchedule(int discipline)
+    {
+        int schedule_count = schedule
+                                    .Where(l => l.group == Group.group_id && l.discipline == discipline)
+                                    .Count();
+
+        int number_of_lessons = disciplines
+                                        .Where(d => d.discipline_id == discipline)
+                                        .First().number_of_lessons;
+
+        return schedule_count >= number_of_lessons;
     }
     void SetDiscipline()
     {
@@ -54,5 +75,6 @@
 
         DisciplineChanged.InvokeAsync(Discipline);
 
+        
     }
 }

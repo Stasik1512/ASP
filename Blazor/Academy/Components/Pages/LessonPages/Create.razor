@@ -1,4 +1,5 @@
 @page "/lessons/create"
+@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using Academy.Models
 @inject IDbContextFactory<AcademyContext> DbFactory
@@ -17,12 +18,7 @@
             <ValidationSummary class="text-danger" role="alert"/>
             <CBGroup @bind-Group="Group" Context="this.context"/>
             <CBdiscipline @bind-Discipline="Discipline" Group="Group" Context="this.context"/>
-            <div class="mb-3">
-                <span class="text-danger">*</span>
-                <label for="teacher" class="form-label">teacher:</label> 
-                <InputNumber id="teacher" @bind-Value="Lesson.teacher" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Lesson.teacher" class="text-danger" /> 
-            </div>        
+            <CBteacher @bind-Teacher="Teacher" Discipline="Discipline" Context="this.context"/>      
             <div class="mb-3">
                 <span class="text-danger">*</span>
                 <label for="date" class="form-label">date:</label> 
@@ -51,7 +47,7 @@
 
 @code {
     [SupplyParameterFromForm]
-    private Lesson Lesson { get; set; } = default!;
+    private Lesson Lesson { get; set; } = new();
 
     Group Group { get; set; } = default!;
     Discipline Discipline { get; set; } = default!;
@@ -60,7 +56,7 @@
     AcademyContext context;
     protected override void OnInitialized()
     {
-        Lesson ??= new();
+        //Lesson ??= new();
         context = DbFactory.CreateDbContext();
     }
 
