@@ -13,10 +13,15 @@
         @if(Group != null)
         {
             <option value="-1">--- Выберите дисциплпину ---</option>
-            @foreach(Discipline discipline in disciplines)
+            @* @foreach(Discipline discipline in disciplines)
             {
                 if (DisciplineAlreadyInSchedule(discipline.discipline_id)) continue;
                 <option value="@discipline.discipline_id">@discipline.discipline_name</option>
+            } *@
+            @foreach(DisciplinesDirectionsRelation ddr in this.ddr)
+            {
+                if (DisciplineAlreadyInSchedule(ddr.discipline) || !AllRequirementsComplete(ddr.Discipline)) continue;
+                <option value="@ddr.discipline">@ddr.Discipline.discipline_name</option>
             }
         }
         else
@@ -41,17 +46,20 @@
 
     List<Discipline> disciplines;
     List<Lesson> schedule;
+    List<DisciplinesDirectionsRelation> ddr;
 
     int discipline = -1;
 
     protected override void OnInitialized()
     {
         disciplines = Context.Disciplines.AsNoTracking().ToList();
-		schedule = Context.Schedule.AsNoTracking().ToList();
+        schedule = Context.Schedule.AsNoTracking().ToList();
     }
     protected override void OnParametersSet()
     {
         if (discipline < 0) discipline = Group != null ? -1 : -2;
+        if (Group != null && Group.Direction != null && Group.Direction.DDR != null)
+            ddr = Group.Direction.DDR.ToList();
     }
     bool DisciplineAlreadyInSchedule(int discipline)
     {
@@ -75,6 +83,14 @@
 
         DisciplineChanged.InvokeAsync(Discipline);
 
-        
+
+    }
+    bool AllRequirementsComplete(Discipline discipline)
+    {
+        foreach(DependentDisciplines rd in discipline.RequiredDisciplines)
+        {
+            if (!DisciplineAlreadyInSchedule(rd.discipline)) return false;
+        }
+        return true;
     }
 }
