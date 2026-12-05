@@ -7,7 +7,7 @@
     <label for="teacher" class="form-label">teacher:</label>
     @* <InputNumber id="teacher" @bind-Value="Lesson.teacher" class="form-control" aria-required="true" />
     <ValidationMessage For="() => Lesson.teacher" class="text-danger" /> *@
-    <InputSelect @bind-Value="teacher" class="form-control">
+    <select @bind="teacher" @bind:after="SetTeacher" class="form-control">
         @if (Discipline != null)
         {
             <option value="-1">--- Выберите преподавателя ---</option>
@@ -20,7 +20,7 @@
         {
             <option disabled value="-2">--- Для начала выберите дисциплину ---</option>
         }
-    </InputSelect>
+    </select>
 </div>
 
 @code 

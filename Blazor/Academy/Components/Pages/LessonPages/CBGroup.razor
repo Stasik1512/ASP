@@ -51,8 +51,12 @@
 		Lesson.date = Context.Schedule.Where(l => l.group == Group.group_id).Count() == 0 ?
 		Group.start_date.Value : Context.Schedule.Where(l => l.group == Group.group_id).Max(l => l.date);
 
-		string query = $"SET DATEFIRST 1;SELECT dbo.GetNextLearningDate(N'{Group.group_name.Trim()}', N'{Lesson.date.ToString("yyyy-MM-dd")}') AS VALUE";
-		Lesson.date = Context.Database.SqlQueryRaw<DateOnly>(query).AsEnumerable().First();
+		if (Context.Schedule.Where(l => l.group == Group.group_id).Count() != 0)
+		{
+			string query = $"SET DATEFIRST 1;SELECT dbo.GetNextLearningDate(N'{Group.group_name.Trim()}', N'{Lesson.date.ToString("yyyy-MM-dd")}') AS VALUE";
+			Lesson.date = Context.Database.SqlQueryRaw<DateOnly>(query).AsEnumerable().First();
+		}
 		GroupChanged.InvokeAsync(Group);
 	}
+
 }
