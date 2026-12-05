@@ -21,9 +21,15 @@
 {
 	[Parameter]
 	public Group Group { get; set; }
-
 	[Parameter]
 	public EventCallback<Group> GroupChanged { get; set; }
+
+	[Parameter]
+	public Lesson Lesson { get; set; }
+
+	[Parameter]
+	public EventCallback<Lesson> LessonChanged { get; set; }
+
 
 	[Parameter]
 	public AcademyContext Context { get; set; }
@@ -40,6 +46,13 @@
 						.Where(g => g.group_id == this.group).First();
 		GroupChanged.InvokeAsync(Group);
 
+		Lesson.time = Group.start_time != null ? Group.start_time.Value : new TimeOnly(0);
 
+		Lesson.date = Context.Schedule.Where(l => l.group == Group.group_id).Count() == 0 ?
+		Group.start_date.Value : Context.Schedule.Where(l => l.group == Group.group_id).Max(l => l.date);
+
+		string query = $"SET DATEFIRST 1;SELECT dbo.GetNextLearningDate(N'{Group.group_name.Trim()}', N'{Lesson.date.ToString("yyyy-MM-dd")}') AS VALUE";
+		Lesson.date = Context.Database.SqlQueryRaw<DateOnly>(query).AsEnumerable().First();
+		GroupChanged.InvokeAsync(Group);
 	}
 }

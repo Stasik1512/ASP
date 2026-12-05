@@ -12,60 +12,60 @@
 <h2>Lesson</h2>
 <hr />
 <div class="row">
-    <div class="col-md-4">
-        <EditForm method="post" Model="Lesson" OnValidSubmit="AddLesson" FormName="create" Enhance>
-            <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
-            <CBGroup @bind-Group="Group" Context="this.context"/>
-            <CBdiscipline @bind-Discipline="Discipline" Group="Group" Context="this.context"/>
-            <CBteacher @bind-Teacher="Teacher" Discipline="Discipline" Context="this.context"/>      
-            <div class="mb-3">
-                <span class="text-danger">*</span>
-                <label for="date" class="form-label">date:</label> 
-                <InputDate id="date" @bind-Value="Lesson.date" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Lesson.date" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <span class="text-danger">*</span>
-                <label for="time" class="form-label">time:</label> 
-                <InputDate id="time" @bind-Value="Lesson.time" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Lesson.time" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="spent" class="form-label">spent:</label> 
-                <InputCheckbox id="spent" @bind-Value="Lesson.spent" class="form-check-input" /> 
-                <ValidationMessage For="() => Lesson.spent" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
-        </EditForm>
-    </div>
+	<div class="col-md-4">
+		<EditForm method="post" Model="Lesson" OnValidSubmit="AddLesson" FormName="create" Enhance>
+			<DataAnnotationsValidator />
+			<ValidationSummary class="text-danger" role="alert" />
+			<CBGroup @bind-Group="Group" @bind-Lesson="Lesson" Context="this.context" />
+			<CBdiscipline @bind-Discipline="Discipline" Group="Group" Context="this.context" />
+			<CBteacher @bind-Teacher="Teacher" Discipline="Discipline" Context="this.context" />
+			<div class="mb-3">
+				<span class="text-danger">*</span>
+				<label for="date" class="form-label">date:</label>
+				<InputDate id="date" @bind-Value="Lesson.date" class="form-control" aria-required="true" />
+				<ValidationMessage For="() => Lesson.date" class="text-danger" />
+			</div>
+			<div class="mb-3">
+				<span class="text-danger">*</span>
+				<label for="time" class="form-label">time:</label>
+				<InputDate Type="InputDateType.Time" id="time" @bind-Value="Lesson.time" class="form-control" aria-required="true" />
+				<ValidationMessage For="() => Lesson.time" class="text-danger" />
+			</div>
+			<div class="mb-3">
+				<label for="spent" class="form-label">spent:</label>
+				<InputCheckbox id="spent" @bind-Value="Lesson.spent" class="form-check-input" />
+				<ValidationMessage For="() => Lesson.spent" class="text-danger" />
+			</div>
+			<button type="submit" class="btn btn-primary">Create</button>
+		</EditForm>
+	</div>
 </div>
 
 <div>
-    <a href="/lessons">Back to List</a>
+	<a href="/lessons">Back to List</a>
 </div>
 
 @code {
-    [SupplyParameterFromForm]
-    private Lesson Lesson { get; set; } = new();
+	[SupplyParameterFromForm]
+	private Lesson Lesson { get; set; } = new();
 
-    Group Group { get; set; } = default!;
-    Discipline Discipline { get; set; } = default!;
-    Teacher Teacher { get; set; } = default!;
+	Group Group { get; set; } = default!;
+	Discipline Discipline { get; set; } = default!;
+	Teacher Teacher { get; set; } = default!;
 
-    AcademyContext context;
-    protected override void OnInitialized()
-    {
-        //Lesson ??= new();
-        context = DbFactory.CreateDbContext();
-    }
+	AcademyContext context;
+	protected override void OnInitialized()
+	{
+		//Lesson ??= new();
+		context = DbFactory.CreateDbContext();
+	}
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
-    private async Task AddLesson()
-    {
-        using var context = DbFactory.CreateDbContext();
-        context.Schedule.Add(Lesson);
-        await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/lessons");
-    }
+	// To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+	private async Task AddLesson()
+	{
+		using var context = DbFactory.CreateDbContext();
+		context.Schedule.Add(Lesson);
+		await context.SaveChangesAsync();
+		NavigationManager.NavigateTo("/lessons");
+	}
 }
