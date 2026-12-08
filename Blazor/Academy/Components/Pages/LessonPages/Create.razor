@@ -66,8 +66,12 @@
 		using var context = DbFactory.CreateDbContext();
 		//context.Schedule.Add(Lesson);
 
-		string query = $"SET DATEFIRST; EXEC sp_InsertSchedule N'{Group.group_name}', N'{Discipline.discipline_name}', N'{Teacher.last_name}', N'{Lesson.date}', N'{Lesson.time}'";
-		context.Database.SqlQueryRaw<int>(query);
+		string query = $"SET DATEFIRST 1; EXEC sp_InsertSchedule N'{Group.group_name}', N'{Discipline.discipline_name}', N'{Teacher.last_name}', N'{Lesson.date}', N'{Lesson.time}'";
+		//context.Database.SqlQueryRaw<int>(query);
+		await context.Database.ExecuteSqlAsync
+		(
+			$"SET DATEFIRST 1; EXEC sp_InsertSchedule {Group.group_name}, {Discipline.discipline_name}, {Teacher.last_name}, {Lesson.date.ToString("yyyy-MM-dd")}, {Lesson.time.ToString("HH:mm")}"
+		);
 
 		await context.SaveChangesAsync();
 		NavigationManager.NavigateTo("/lessons");
